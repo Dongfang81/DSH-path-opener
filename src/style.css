@@ -1,0 +1,19 @@
+[data-dsh-path-candidate] {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+
+.dsh-path-opener-notice {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2147483000;
+  padding: 9px 13px;
+  border: 1px solid var(--dsw-alias-border-l2, #ddd);
+  border-radius: 8px;
+  color: var(--dsw-alias-label-primary, #222);
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
