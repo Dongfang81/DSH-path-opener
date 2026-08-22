@@ -42,15 +42,17 @@ test('coexists with full Better Sidebar and delegates one inline path', async ({
     await page.waitForTimeout(400)
   }
 
-  const code = await page.evaluateHandle(() => {
+  await page.evaluate(() => {
     const message = document.createElement('div'); message.className = 'markdown-body'
-    const node = document.createElement('code'); node.textContent = 'README.md'; message.appendChild(node); document.body.appendChild(message)
-    node.dispatchEvent(new Event('pointerover', { bubbles: true })); return node
+    const node = document.createElement('code'); node.id = 'dsh-path-opener-e2e-candidate'; node.textContent = 'README.md'
+    message.appendChild(node); document.body.appendChild(message)
+    node.dispatchEvent(new Event('pointerover', { bubbles: true }))
   })
-  await expect(code.asElement()!).toHaveAttribute('tabindex', '0')
-  await expect(code.asElement()!).toHaveCSS('cursor', 'pointer')
-  await expect(code.asElement()!).toHaveCSS('text-decoration-style', 'dotted')
-  await code.asElement()!.click()
+  const code = page.locator('#dsh-path-opener-e2e-candidate')
+  await expect(code).toHaveAttribute('tabindex', '0')
+  await expect(code).toHaveCSS('cursor', 'pointer')
+  await expect(code).toHaveCSS('text-decoration-style', 'dotted')
+  await code.click()
   await expect(sidebar.locator('[title="README.md"][draggable="true"]')).toHaveCount(1, { timeout: 30_000 })
 
   const newTab = sidebar.getByRole('button', { name: 'New tab' }).first()
