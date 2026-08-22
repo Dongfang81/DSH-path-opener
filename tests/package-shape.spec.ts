@@ -41,4 +41,27 @@ describe('DSH package boundary', () => {
     if (typeof dispose === 'function') dispose()
     expect(document.querySelector('[data-dsh-path-opener-ready]')).toBeNull()
   })
+
+  it('documents coexistence, installation, removal, and supported platforms', () => {
+    for (const file of ['README.md', 'README_EN.md']) {
+      const text = readFileSync(resolve(root, file), 'utf8')
+      expect(text).toMatch(/dsh-better-sidebar/)
+      expect(text).toMatch(/dsh-simple-sidebar/)
+      expect(text).toMatch(/file:.*dsh-path-opener-0\.1\.0\.tgz/s)
+      expect(text).toMatch(/remove dsh-path-opener/)
+      expect(text).toMatch(/Intel/)
+      expect(text).toMatch(/Apple Silicon/)
+      expect(text).toMatch(/Windows/)
+    }
+  })
+
+  it('ships reviewable local-tarball installers without source edits', () => {
+    for (const file of ['scripts/install.sh', 'scripts/install.ps1']) {
+      const text = readFileSync(resolve(root, file), 'utf8')
+      expect(text).toMatch(/(?:PROFILE|Profile).*web/)
+      expect(text).toMatch(/dsh plugin.*--profile.*add/s)
+      expect(text).toMatch(/file:/)
+      expect(text).not.toMatch(/Documents\/DSH\/deepseek-harness|packages\/client/)
+    }
+  })
 })
