@@ -57,7 +57,8 @@ export function registerConversationPathInterception(options: ConversationPathOp
   const activate = (event: Event, path: string): void => {
     event.preventDefault()
     event.stopPropagation()
-    void options.openPath(path).catch(error => { notice(error instanceof Error ? error.message : String(error)) })
+    void Promise.resolve().then(() => options.openPath(path))
+      .catch(error => { notice(error instanceof Error ? error.message : String(error)) })
   }
 
   const onPointerOver = (event: Event): void => {
@@ -75,10 +76,29 @@ export function registerConversationPathInterception(options: ConversationPathOp
     if (candidate) activate(event, candidate.path)
   }
 
+  const scan = (root: ParentNode): void => {
+    const codes = root instanceof doc.defaultView!.HTMLElement && root.matches('code')
+      ? [root]
+      : [...root.querySelectorAll<HTMLElement>('code')]
+    for (const code of codes) {
+      const candidate = candidateOf(code)
+      if (candidate) decorate(candidate.code)
+    }
+  }
+
+  scan(doc)
+  const observer = new doc.defaultView!.MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) {
+      if (node instanceof doc.defaultView!.HTMLElement) scan(node)
+    }
+  })
+  observer.observe(doc.body, { childList: true, subtree: true })
+
   doc.addEventListener('pointerover', onPointerOver, true)
   doc.addEventListener('click', onClick, true)
   doc.addEventListener('keydown', onKeyDown, true)
   return () => {
+    observer.disconnect()
     doc.removeEventListener('pointerover', onPointerOver, true)
     doc.removeEventListener('click', onClick, true)
     doc.removeEventListener('keydown', onKeyDown, true)

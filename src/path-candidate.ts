@@ -9,7 +9,7 @@ const EXTENSIONS = new Set([
 ])
 
 const SPECIAL_NAMES = /^(?:Makefile|Dockerfile|LICENSE|README|CHANGELOG)$/i
-const COMMAND = /^(?:npm|pnpm|yarn|node|python|python3|git|cd|ls|dir|cat|type|open|start)\s+/i
+const COMMAND = /^(?:(?:sudo|doas)\s+)?(?:npm|pnpm|yarn|bun|node|deno|python\d*|ruby|php|git|gh|cd|ls|dir|cat|type|open|start|xdg-open|rm|rmdir|del|erase|cp|copy|mv|move|mkdir|md|touch|chmod|chown|grep|rg|find|sed|awk|less|more|head|tail|code|notepad|explorer|cmd(?:\.exe)?|powershell|pwsh|get-content|invoke-item|start-process)\s+/i
 
 export function normalizePathCandidate(raw: string): string | undefined {
   let value = raw.trim()

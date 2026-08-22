@@ -1,11 +1,11 @@
-:global([data-dsh-path-candidate]) {
+[data-dsh-path-candidate] {
   cursor: pointer;
   text-decoration: underline;
   text-decoration-style: dotted;
   text-underline-offset: 2px;
 }
 
-:global(.dsh-path-opener-notice) {
+.dsh-path-opener-notice {
   position: fixed;
   right: 24px;
   bottom: 24px;

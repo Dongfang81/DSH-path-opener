@@ -15,6 +15,15 @@ function inlineCode(text = 'README.md'): HTMLElement {
 afterEach(() => { document.body.innerHTML = '' })
 
 describe('conversation path interception', () => {
+  it('decorates existing and dynamically inserted candidates without requiring a pointer', async () => {
+    const existing = inlineCode('README.md')
+    const dispose = registerConversationPathInterception({ openPath: async () => {} })
+    expect(existing.getAttribute('tabindex')).toBe('0')
+    const added = inlineCode('./docs/spec.md')
+    await vi.waitFor(() => { expect(added.getAttribute('tabindex')).toBe('0') })
+    dispose()
+  })
+
   it('decorates and opens eligible inline paths once', async () => {
     const openPath = vi.fn(async () => {})
     const dispose = registerConversationPathInterception({ openPath })
@@ -66,6 +75,13 @@ describe('conversation path interception', () => {
     const dispose = registerConversationPathInterception({ openPath: async () => { throw new Error('open failed') } })
     inlineCode().click()
     await vi.waitFor(() => { expect(document.querySelector('.dsh-path-opener-notice')?.textContent).toContain('open failed') })
+    dispose()
+  })
+
+  it('surfaces synchronous opener failures too', async () => {
+    const dispose = registerConversationPathInterception({ openPath: (() => { throw new Error('sync failed') }) as () => Promise<void> })
+    inlineCode().click()
+    await vi.waitFor(() => { expect(document.querySelector('.dsh-path-opener-notice')?.textContent).toContain('sync failed') })
     dispose()
   })
 

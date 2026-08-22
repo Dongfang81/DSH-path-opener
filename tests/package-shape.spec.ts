@@ -16,7 +16,8 @@ describe('DSH package boundary', () => {
     expect(pkg.dsh.bundle.patch).toBe('./cordis.patch.yml')
     expect(pkg.dsh.client.platform).toBe('web')
     expect(pkg.files).toContain('lib/client.js')
-    expect(readFileSync(resolve(root, 'cordis.patch.yml'), 'utf8')).toMatch(/name:\s*['"]dsh-path-opener['"]/) 
+    const patch = readFileSync(resolve(root, 'cordis.patch.yml'), 'utf8')
+    expect(patch).toMatch(/name:\s*['"]dsh-path-opener['"]/)
   })
 
   it('registers one effect and resolves the current workspace opener at activation time', async () => {
@@ -25,17 +26,18 @@ describe('DSH package boundary', () => {
     const second = vi.fn(async (_path: string) => {})
     const ctx = {
       workspaces: { openPath: first },
+      sessions: { list: { getSnapshot: () => ({ current: 's1', byId: { s1: { cwd: '/work' } } }) } },
       effect: (callback: () => void | (() => void)) => { setup = callback },
     }
     apply(ctx)
     expect(name).toBe('dsh-path-opener')
-    expect(inject).toEqual(['workspaces'])
+    expect(inject).toEqual(['workspaces', 'sessions'])
     const dispose = setup?.()
     ctx.workspaces.openPath = second
     const message = document.createElement('div'); message.className = 'markdown-body'
     const code = document.createElement('code'); code.textContent = 'README.md'; message.appendChild(code); document.body.appendChild(message)
     code.click()
-    await vi.waitFor(() => { expect(second).toHaveBeenCalledWith('README.md') })
+    await vi.waitFor(() => { expect(second).toHaveBeenCalledWith('/work/README.md') })
     expect(first).not.toHaveBeenCalled()
     expect(document.querySelector('[data-dsh-path-opener-ready]')).not.toBeNull()
     if (typeof dispose === 'function') dispose()
@@ -63,5 +65,12 @@ describe('DSH package boundary', () => {
       expect(text).toMatch(/file:/)
       expect(text).not.toMatch(/Documents\/DSH\/deepseek-harness|packages\/client/)
     }
+  })
+
+  it('ships browser-native CSS rather than CSS Modules-only syntax', () => {
+    const css = readFileSync(resolve(root, 'src/style.css'), 'utf8')
+    expect(css).not.toContain(':global(')
+    expect(css).toContain('[data-dsh-path-candidate]')
+    expect(css).toContain('.dsh-path-opener-notice')
   })
 })

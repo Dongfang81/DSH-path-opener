@@ -47,6 +47,9 @@ test('coexists with full Better Sidebar and delegates one inline path', async ({
     const node = document.createElement('code'); node.textContent = 'README.md'; message.appendChild(node); document.body.appendChild(message)
     node.dispatchEvent(new Event('pointerover', { bubbles: true })); return node
   })
+  await expect(code.asElement()!).toHaveAttribute('tabindex', '0')
+  await expect(code.asElement()!).toHaveCSS('cursor', 'pointer')
+  await expect(code.asElement()!).toHaveCSS('text-decoration-style', 'dotted')
   await code.asElement()!.click()
   await expect(sidebar.locator('[title="README.md"][draggable="true"]')).toHaveCount(1, { timeout: 30_000 })
 
