@@ -4,7 +4,23 @@
   "description": "Make file paths in DSH conversations clickable and delegate them to the active workspace opener.",
   "type": "module",
   "private": false,
+  "license": "MIT",
+  "main": "lib/index.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": { "types": "./types/index.d.ts", "default": "./lib/index.js" },
+    "./client": { "types": "./types/index.d.ts", "default": "./lib/client.js" },
+    "./package.json": "./package.json"
+  },
   "engines": { "node": ">=20" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "inject": ["@deepseek-ai/dsh-client-runtime"] }
+  },
+  "files": [
+    "lib/index.js", "lib/client.js", "types/index.d.ts", "cordis.patch.yml",
+    "README.md", "README_EN.md", "LICENSE", "scripts/install.sh", "scripts/install.ps1"
+  ],
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

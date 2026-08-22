@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+import { apply, inject, name } from '../src/index.ts'
+
+const root = resolve(import.meta.dirname, '..')
+
+describe('DSH package boundary', () => {
+  it('declares a client-only public package', () => {
+    const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as Record<string, any>
+    expect(pkg.name).toBe('dsh-path-opener')
+    expect(pkg.version).toBe('0.1.0')
+    expect(pkg.engines.node).toBe('>=20')
+    expect(pkg.dependencies ?? {}).toEqual({})
+    expect(pkg.dsh.bundle.patch).toBe('./cordis.patch.yml')
+    expect(pkg.dsh.client.platform).toBe('web')
+    expect(pkg.files).toContain('lib/client.js')
+    expect(readFileSync(resolve(root, 'cordis.patch.yml'), 'utf8')).toMatch(/name:\s*['"]dsh-path-opener['"]/) 
+  })
+
+  it('registers one effect and resolves the current workspace opener at activation time', async () => {
+    let setup: (() => void | (() => void)) | undefined
+    const first = vi.fn(async (_path: string) => {})
+    const second = vi.fn(async (_path: string) => {})
+    const ctx = {
+      workspaces: { openPath: first },
+      effect: (callback: () => void | (() => void)) => { setup = callback },
+    }
+    apply(ctx)
+    expect(name).toBe('dsh-path-opener')
+    expect(inject).toEqual(['workspaces'])
+    const dispose = setup?.()
+    ctx.workspaces.openPath = second
+    const message = document.createElement('div'); message.className = 'markdown-body'
+    const code = document.createElement('code'); code.textContent = 'README.md'; message.appendChild(code); document.body.appendChild(message)
+    code.click()
+    await vi.waitFor(() => { expect(second).toHaveBeenCalledWith('README.md') })
+    expect(first).not.toHaveBeenCalled()
+    expect(document.querySelector('[data-dsh-path-opener-ready]')).not.toBeNull()
+    if (typeof dispose === 'function') dispose()
+    expect(document.querySelector('[data-dsh-path-opener-ready]')).toBeNull()
+  })
+})
