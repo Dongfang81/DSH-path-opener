@@ -9,7 +9,8 @@ const EXTENSIONS = new Set([
 ])
 
 const SPECIAL_NAMES = /^(?:Makefile|Dockerfile|LICENSE|README|CHANGELOG)$/i
-const COMMAND = /^(?:(?:sudo|doas)\s+)?(?:npm|pnpm|yarn|bun|node|deno|python\d*|ruby|php|git|gh|cd|ls|dir|cat|type|open|start|xdg-open|rm|rmdir|del|erase|cp|copy|mv|move|mkdir|md|touch|chmod|chown|grep|rg|find|sed|awk|less|more|head|tail|code|notepad|explorer|cmd(?:\.exe)?|powershell|pwsh|get-content|invoke-item|start-process)\s+/i
+const COMMAND_WRAPPER = /^(?:sudo|doas|env)(?:\s|$)/i
+const COMMAND = /^(?:npm|pnpm|yarn|bun|node|deno|python\d*|ruby|php|bash|sh|zsh|fish|csh|ksh|wsl|git|gh|cd|ls|dir|cat|type|open|start|xdg-open|rm|rmdir|del|erase|cp|copy|mv|move|mkdir|md|touch|chmod|chown|grep|rg|find|sed|awk|less|more|head|tail|code|notepad|explorer|cmd(?:\.exe)?|powershell|pwsh|get-content|invoke-item|start-process)\s+/i
 
 export function normalizePathCandidate(raw: string): string | undefined {
   let value = raw.trim()
@@ -17,7 +18,7 @@ export function normalizePathCandidate(raw: string): string | undefined {
   if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1).trim()
   if (value === '' || value.length > 1024 || /[\r\n\0]/.test(value)) return undefined
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value) || /[|;&<>]/.test(value)) return undefined
-  if (/^[^/\\\s]+@[^/\\\s]+$/.test(value) || COMMAND.test(value)) return undefined
+  if (/^[^/\\\s]+@[^/\\\s]+$/.test(value) || COMMAND_WRAPPER.test(value) || COMMAND.test(value)) return undefined
 
   value = value.replace(/:(\d+)(?::\d+)?$/, '')
   const base = value.split(/[\\/]/).pop() ?? ''
