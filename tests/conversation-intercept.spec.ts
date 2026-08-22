@@ -24,6 +24,15 @@ describe('conversation path interception', () => {
     dispose()
   })
 
+  it('decorates a streamed code node when its text becomes a path', async () => {
+    const streamed = inlineCode('loading')
+    const dispose = registerConversationPathInterception({ openPath: async () => {} })
+    expect(streamed.hasAttribute('tabindex')).toBe(false)
+    streamed.textContent = 'README.md'
+    await vi.waitFor(() => { expect(streamed.getAttribute('tabindex')).toBe('0') })
+    dispose()
+  })
+
   it('decorates and opens eligible inline paths once', async () => {
     const openPath = vi.fn(async () => {})
     const dispose = registerConversationPathInterception({ openPath })

@@ -88,11 +88,18 @@ export function registerConversationPathInterception(options: ConversationPathOp
 
   scan(doc)
   const observer = new doc.defaultView!.MutationObserver(records => {
-    for (const record of records) for (const node of record.addedNodes) {
-      if (node instanceof doc.defaultView!.HTMLElement) scan(node)
+    for (const record of records) {
+      if (record.type === 'characterData') {
+        if (record.target.parentElement) scan(record.target.parentElement)
+        continue
+      }
+      for (const node of record.addedNodes) {
+        if (node instanceof doc.defaultView!.HTMLElement) scan(node)
+        else if (node.parentElement) scan(node.parentElement)
+      }
     }
   })
-  observer.observe(doc.body, { childList: true, subtree: true })
+  observer.observe(doc.body, { childList: true, characterData: true, subtree: true })
 
   doc.addEventListener('pointerover', onPointerOver, true)
   doc.addEventListener('click', onClick, true)
