@@ -1,0 +1,22 @@
+{
+  "name": "dsh-path-opener",
+  "version": "0.1.0",
+  "description": "Make file paths in DSH conversations clickable and delegate them to the active workspace opener.",
+  "type": "module",
+  "private": false,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsdown",
+    "test:mount": "bash scripts/e2e-mount.sh"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@types/node": "^24.0.0",
+    "jsdom": "^29.1.1",
+    "tsdown": "^0.22.2",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.8"
+  }
+}
